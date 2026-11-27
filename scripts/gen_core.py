@@ -233,7 +233,7 @@ SUBSETS = {
         "sail": ["Zbs"],
         "params": [],
     },
-    # Not an ISA extension: the emulator is built with RVE_E_MISALIGNED=1.
+    # Not an ISA extension: the emulator is built with RVE_E_Zicclsm=1.
     # The base template already enables misaligned load/store support, so this
     # subset only makes the env name parseable and generates a plain RV32I config.
     "Misalign": {
