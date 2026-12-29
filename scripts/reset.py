@@ -76,9 +76,7 @@ def clean(store: Store, config: str, tag: str, timeout: float, act_dir: Path) ->
         try:
             for path in (
                 ACT_WORK_DIR / config,
-                ACT_WORK_DIR / "udb-xdg" / config,
                 act_dir / "work" / config,
-                act_dir / "work" / "udb-xdg" / config,
                 CORES_DIR / config / tag,
             ):
                 shutil.rmtree(path, ignore_errors=True)

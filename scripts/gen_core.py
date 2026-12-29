@@ -314,6 +314,9 @@ def gen_yaml(out: Path, config: str, env: str, subsets: list) -> None:
         ext_lines += [f'  - {{ name: {name}, version: "= {version}" }}' for name, version in meta["udb"]]
         if meta["params"]:
             param_blocks.append("\n".join(meta["params"]))
+    # UDB rejects duplicates, and subsets can share an extension (C, Zcb and
+    # Zcmop all bring Zca).
+    ext_lines = list(dict.fromkeys(ext_lines))
     # UDB only defines these parameters when the configuration implements the
     # extensions that define them. Emitting them unconditionally makes the
     # rv32i configuration fail validation ("not defined by this config").

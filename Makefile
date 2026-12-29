@@ -2,8 +2,8 @@
 # Wrapper that bridges the ACT4 framework clone (in ./work/src/riscv-arch-test)
 # with the config in this repository.
 
-# ACT4 framework clone (gitignored under ./work/src/). The pinned tag lives in
-# ../RISC-V-emulator-Tools-Container/Dockerfile (ARG ACT_TAG); the container's
+# ACT4 framework clone (gitignored under ./work/src/). The pinned commit lives in
+# ../RISC-V-emulator-Tools-Container/Dockerfile (ARG ACT_COMMIT); the container's
 # ENV ACT_DIR=/opt/riscv-arch-test overrides this path.
 ACT_DIR ?= $(CURDIR)/work/src/riscv-arch-test
 
@@ -42,10 +42,6 @@ CONFIG_FILE := $(abspath $(CONFIG_DIR)/test_config.yaml)
 # Sail reference model binary; container overrides to /opt/sail-riscv/build/c_emulator.
 SAIL_BIN ?= $(CURDIR)/work/src/sail-riscv/build/c_emulator
 
-# UDB gem binary; ruby version directory detected dynamically (no hardcoded 3.x.y).
-UDB_BIN := $(firstword $(wildcard $(ACT_DIR)/framework/src/act/data/vendor/bundle/ruby/*/bin))
-UDB_GEMFILE := $(ACT_DIR)/framework/src/act/data/Gemfile
-
 # Parallel jobs for run_tests.py. Each emulator process allocates 16 MiB of
 # RAM, so keep this modest to avoid exhausting memory on large test suites.
 JOBS ?= $(shell nproc)
@@ -55,17 +51,13 @@ RESET_TIMEOUT ?= 60
 
 .PHONY: elfs clean clean-all reset-results reset-failed
 
-# COLUMNS is forced wide because the udb progress bar crashes with
-# "negative argument" when the rendered config name does not fit the
-# terminal width (long ISA combination names).
 # The framework builds into $(WORKDIR)/<udb yaml stem>/elfs; gen_core.py names
 # the udb yaml after the tag, so WORKDIR=work/<CONFIG> lands the elfs in the
 # pair layout work/<CONFIG>/<TAG>/elfs that the work server serves from.
 # STAMP_DIR is outside work/, because the stamps must have the same lifetime as
 # the generated tests, which are in the container and not on the host.
 elfs:
-	@test -n "$(UDB_BIN)" || { echo "UDB gems not found under $(ACT_DIR)/framework/src/act/data/vendor/bundle/ruby/*/bin - run in the container or install UDB gems"; exit 1; }
-	@cd "$(ACT_DIR)" && COLUMNS=250 PATH="$(SAIL_BIN):$(UDB_BIN):$$PATH" BUNDLE_GEMFILE="$(UDB_GEMFILE)" RUBYOPT="-rbundler/setup" XDG_DATA_HOME="$(ACT_DIR)/work/udb-xdg/$(CONFIG)/data" make -j"$(JOBS)" elfs WORKDIR="$(ACT_DIR)/work/$(CONFIG)" STAMP_DIR="$(ACT_DIR)/stamps/$(CONFIG)" CONFIG_FILES="$(CONFIG_FILE)" $(if $(EXCLUDE_EXTENSIONS),EXCLUDE_EXTENSIONS="$(EXCLUDE_EXTENSIONS)",)
+	@cd "$(ACT_DIR)" && PATH="$(SAIL_BIN):$$PATH" make -j"$(JOBS)" elfs WORKDIR="$(ACT_DIR)/work/$(CONFIG)" STAMP_DIR="$(ACT_DIR)/stamps/$(CONFIG)" CONFIG_FILES="$(CONFIG_FILE)" $(if $(EXCLUDE_EXTENSIONS),EXCLUDE_EXTENSIONS="$(EXCLUDE_EXTENSIONS)",)
 
 clean:
 	@if [ -d "$(ACT_DIR)" ]; then cd "$(ACT_DIR)" && make clean || true; fi
