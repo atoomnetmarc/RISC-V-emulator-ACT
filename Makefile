@@ -61,9 +61,11 @@ RESET_TIMEOUT ?= 60
 # The framework builds into $(WORKDIR)/<udb yaml stem>/elfs; gen_core.py names
 # the udb yaml after the tag, so WORKDIR=work/<CONFIG> lands the elfs in the
 # pair layout work/<CONFIG>/<TAG>/elfs that the work server serves from.
+# STAMP_DIR is outside work/, because the stamps must have the same lifetime as
+# the generated tests, which are in the container and not on the host.
 elfs:
 	@test -n "$(UDB_BIN)" || { echo "UDB gems not found under $(ACT_DIR)/framework/src/act/data/vendor/bundle/ruby/*/bin - run in the container or install UDB gems"; exit 1; }
-	@cd "$(ACT_DIR)" && COLUMNS=250 PATH="$(SAIL_BIN):$(UDB_BIN):$$PATH" BUNDLE_GEMFILE="$(UDB_GEMFILE)" RUBYOPT="-rbundler/setup" XDG_DATA_HOME="$(ACT_DIR)/work/udb-xdg/$(CONFIG)/data" make -j"$(JOBS)" elfs WORKDIR="$(ACT_DIR)/work/$(CONFIG)" CONFIG_FILES="$(CONFIG_FILE)" $(if $(EXCLUDE_EXTENSIONS),EXCLUDE_EXTENSIONS="$(EXCLUDE_EXTENSIONS)",)
+	@cd "$(ACT_DIR)" && COLUMNS=250 PATH="$(SAIL_BIN):$(UDB_BIN):$$PATH" BUNDLE_GEMFILE="$(UDB_GEMFILE)" RUBYOPT="-rbundler/setup" XDG_DATA_HOME="$(ACT_DIR)/work/udb-xdg/$(CONFIG)/data" make -j"$(JOBS)" elfs WORKDIR="$(ACT_DIR)/work/$(CONFIG)" STAMP_DIR="$(ACT_DIR)/stamps/$(CONFIG)" CONFIG_FILES="$(CONFIG_FILE)" $(if $(EXCLUDE_EXTENSIONS),EXCLUDE_EXTENSIONS="$(EXCLUDE_EXTENSIONS)",)
 
 clean:
 	@if [ -d "$(ACT_DIR)" ]; then cd "$(ACT_DIR)" && make clean || true; fi

@@ -542,9 +542,10 @@ def main() -> None:
         subsets.append("Zmmul")
     try:
         excludes = parse_ini_env(env_name_from_config(config))
+        defines = parse_ini_defines(env_name_from_config(config))
     except SystemExit:
         excludes = []
-    defines = parse_ini_defines(env_name_from_config(config))
+        defines = []
 
     out = CORES_DIR / config / args.tag
     if out.exists():
